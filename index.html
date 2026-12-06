@@ -1,0 +1,659 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base target="_top">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Garuda Dynamics - Connect, Collaborate, Develop, Earn.">
+<title>Garuda Dynamics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'Orbitron', sans-serif;
+}
+
+#constellation {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: none;
+    touch-action: pan-y;
+}
+
+#constellation.active { display: block; }
+
+.loader-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000;
+    z-index: 10;
+}
+
+.loader {
+    width: 85%;
+    max-width: 1100px;
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+.loader svg { width: 100%; height: auto; display: block; }
+
+.fill {
+    fill: #fff;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fillAnimation 3s cubic-bezier(.65, 0, .35, 1) forwards;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,.3));
+}
+
+@keyframes fillAnimation {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+.loader-screen.zoom-in .loader {
+    animation: zoomIn 1.2s cubic-bezier(.65, 0, .35, 1) forwards;
+}
+
+@keyframes zoomIn {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(12); opacity: 0; }
+}
+
+.loader-screen.hide { animation: screenFade .5s ease forwards; }
+
+@keyframes screenFade {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+
+.welcome-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+    background: transparent;
+    z-index: 5;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.welcome-screen.show {
+    animation: revealPage 1s ease forwards;
+    pointer-events: none;
+}
+
+@keyframes revealPage {
+    to { opacity: 1; visibility: visible; }
+}
+
+.welcome-text {
+    width: 100%;
+    opacity: 0;
+    transform: translateY(40px);
+    pointer-events: none;
+}
+
+.welcome-screen.show .welcome-text {
+    animation: textReveal 1.4s cubic-bezier(.16, 1, .3, 1) .25s forwards;
+}
+
+@keyframes textReveal {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.small-title {
+    color: #888;
+    font-size: clamp(10px, 1vw, 14px);
+    font-weight: 400;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+}
+
+.welcome-text h1 {
+    color: #fff;
+    font-size: clamp(30px, 7vw, 100px);
+    font-weight: 700;
+    letter-spacing: clamp(4px, 1.4vw, 20px);
+    line-height: 1.5;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-shadow: none;
+}
+#mouse-orb {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 116px;
+    height: 116px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.035);
+    -webkit-backdrop-filter: blur(5px) saturate(115%);
+    backdrop-filter: blur(5px) saturate(115%);
+    box-shadow:
+        inset 0 0 22px rgba(255, 255, 255, 0.075),
+        0 4px 24px rgba(255, 255, 255, 0.035);
+    pointer-events: none;
+    z-index: 20;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition:
+        width 0.25s ease,
+        height 0.25s ease,
+        opacity 0.3s ease;
+    will-change: left, top;
+}
+
+#mouse-orb::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+#mouse-orb.visible {
+    opacity: 1;
+}
+
+#mouse-orb.hovering {
+    width: 140px;
+    height: 140px;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+@media (pointer: coarse) {
+    #mouse-orb {
+        display: none;
+    }
+}
+.decorative-line {
+    width: 0;
+    height: 1px;
+    background: #777;
+    margin: 35px auto;
+}
+
+.welcome-screen.show .decorative-line {
+    animation: lineReveal 1s ease 1s forwards;
+}
+
+@keyframes lineReveal {
+    to { width: 150px; }
+}
+
+.subtitle {
+    color: #999;
+    font-size: clamp(9px, 1vw, 12px);
+    font-weight: 400;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    line-height: 2;
+}
+
+.coming-soon {
+    margin-top: 35px;
+    color: #fff;
+    font-size: clamp(10px, 1.1vw, 13px);
+    font-weight: 500;
+    letter-spacing: 3px;
+    line-height: 2.5;
+    text-transform: uppercase;
+    opacity: .9;
+}
+
+.coming-soon span {
+    display: block;
+    color: #aaa;
+    font-size: clamp(8px, .9vw, 11px);
+    letter-spacing: 2px;
+}
+
+.site-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 5%;
+    border-top: 1px solid rgba(255,255,255,.25);
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    z-index: 6;
+    background: transparent;
+    pointer-events: none;
+}
+
+.site-footer .msme {
+    color: #fff;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-align: left;
+}
+
+.site-footer .copyright {
+    color: #fff;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .loader { width: 90%; }
+    .welcome-screen { padding: 20px; }
+
+    .small-title {
+        font-size: 10px;
+        letter-spacing: 5px;
+        margin-bottom: 25px;
+    }
+
+    .welcome-text h1 {
+        font-size: clamp(25px, 7vw, 42px);
+        letter-spacing: 2px;
+        line-height: 1.7;
+        white-space: normal;
+    }
+
+    .decorative-line { margin: 25px auto; }
+
+    .subtitle {
+        font-size: 9px;
+        letter-spacing: 2px;
+        line-height: 2;
+    }
+
+    .coming-soon {
+        margin-top: 25px;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+    }
+
+    .coming-soon span {
+        font-size: 8px;
+        letter-spacing: 1px;
+    }
+
+    .site-footer {
+        padding: 15px 12px;
+        gap: 12px;
+    }
+
+    .site-footer .msme {
+        font-size: 7px;
+        letter-spacing: .5px;
+    }
+
+    .site-footer .copyright {
+        font-size: 7px;
+        letter-spacing: .3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fill { animation-duration: .1s; }
+
+    .loader-screen.zoom-in .loader { animation-duration: .1s; }
+
+    .welcome-screen.show,
+    .welcome-screen.show .welcome-text,
+    .welcome-screen.show .decorative-line {
+        animation-duration: .1s;
+        animation-delay: 0s;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="constellation" aria-label="Interactive constellation background"></canvas>
+
+<div class="loader-screen" id="loaderScreen">
+    <div class="loader">
+        <svg viewBox="0 0 1064 150" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <clipPath id="shapeClip">
+                    <path d="
+                        M 0 72
+                        L 44 0
+                        L 509 72
+                        L 532 109
+                        L 555 72
+                        L 1019 0
+                        L 1064 72
+                        L 1012 15
+                        L 559 87
+                        L 532 135
+                        L 503 87
+                        L 51 15
+                        Z
+                    "/>
+                </clipPath>
+            </defs>
+            <g clip-path="url(#shapeClip)">
+                <rect class="fill" x="0" y="0" width="1064" height="150"/>
+            </g>
+        </svg>
+    </div>
+</div>
+
+<div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-text">
+        <div class="small-title">WELCOME TO</div>
+        <h1>GARUDA DYNAMICS</h1>
+        <div class="decorative-line"></div>
+        <div class="subtitle">CONNECT | COLLABORATE | DEVELOP | EARN</div>
+
+        <div class="coming-soon">
+            WORK UNDERWAY
+            <span id="comingSoonText">
+                OUR FULL WEBSITE WILL BE AVAILABLE SOON.
+            </span>
+        </div>
+    </div>
+</div>
+
+<footer class="site-footer">
+    <div class="msme">Registered with MSME | Government of India</div>
+    <div class="copyright">© 2026 Garuda Dynamics. All Rights Reserved.</div>
+</footer>
+
+<div id="mouse-orb" aria-hidden="true"></div>
+
+<script>
+(() => {
+    const params = new URLSearchParams(window.location.search);
+    const welcomeName = params.get('welcome');
+
+    if (welcomeName) {
+        const safeName = welcomeName.trim().slice(0, 100);
+        const message = document.getElementById('comingSoonText');
+
+        if (message) {
+            message.textContent = safeName
+                ? 'THANK YOU, ' + safeName.toUpperCase() + '. GARUDA DYNAMICS WILL BE LIVE SOON.'
+                : 'OUR FULL WEBSITE WILL BE AVAILABLE SOON.';
+        }
+    }
+})();
+
+(() => {
+    const canvas = document.getElementById('constellation');
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let stars = [];
+    let raf = 0;
+
+    // Star density scales with the visible screen area; never exceed 100.
+    let starCount = 12;
+    let interactionRadius = 120;
+    let linkDistance = 95;
+
+    const pointer = {
+        x: -10000,
+        y: -10000,
+        active: false
+    };
+
+    const random = (min, max) => Math.random() * (max - min) + min;
+
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        starCount = Math.min(100, Math.max(12, Math.round((width * height) / 12000)));
+        const shortSide = Math.min(width, height);
+        interactionRadius = Math.min(170, Math.max(85, shortSide * 0.22));
+        linkDistance = Math.min(135, Math.max(70, shortSide * 0.28));
+
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        stars = Array.from({ length: starCount }, () => {
+            const x = random(8, Math.max(9, width - 8));
+            const y = random(8, Math.max(9, height - 8));
+
+            return {
+                x, y,
+                homeX: x,
+                homeY: y,
+                vx: random(-.12, .12),
+                vy: random(-.12, .12),
+                r: random(.8, 1.9),
+                phase: random(0, Math.PI * 2),
+                twinkle: random(.6, 1.5)
+            };
+        });
+    }
+
+    function movePointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = e.clientX - rect.left;
+        pointer.y = e.clientY - rect.top;
+        pointer.active = true;
+    }
+
+    function resetPointer() {
+        pointer.active = false;
+    }
+
+    canvas.addEventListener('pointermove', movePointer, { passive: true });
+    canvas.addEventListener('pointerdown', movePointer, { passive: true });
+    canvas.addEventListener('pointerleave', resetPointer, { passive: true });
+    window.addEventListener('resize', resize);
+
+    function draw(timeMs) {
+        if (!canvas.classList.contains('active')) {
+            raf = 0;
+            return;
+        }
+
+        const time = timeMs * .001;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, width, height);
+
+        for (const s of stars) {
+            let ax = (s.homeX - s.x) * .014;
+            let ay = (s.homeY - s.y) * .014;
+
+            ax += Math.sin(time * .55 + s.phase) * .006;
+            ay += Math.cos(time * .48 + s.phase) * .006;
+
+            if (pointer.active) {
+                const dx = s.x - pointer.x;
+                const dy = s.y - pointer.y;
+                const dist = Math.hypot(dx, dy) || .001;
+
+                if (dist < interactionRadius) {
+                    const force = (1 - dist / interactionRadius) * .65;
+                    ax += (dx / dist) * force;
+                    ay += (dy / dist) * force;
+                }
+            }
+
+            s.vx = (s.vx + ax) * .94;
+            s.vy = (s.vy + ay) * .94;
+            s.x += s.vx;
+            s.y += s.vy;
+
+            if (s.x < 2 || s.x > width - 2) {
+                s.vx *= -.7;
+                s.x = Math.max(2, Math.min(width - 2, s.x));
+            }
+
+            if (s.y < 2 || s.y > height - 2) {
+                s.vy *= -.7;
+                s.y = Math.max(2, Math.min(height - 2, s.y));
+            }
+        }
+
+        ctx.lineWidth = .7;
+
+        for (let i = 0; i < stars.length; i++) {
+            const a = stars[i];
+
+            for (let j = i + 1; j < stars.length; j++) {
+                const b = stars[j];
+                const dx = a.x - b.x;
+                const dy = a.y - b.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < linkDistance) {
+                    const alpha = (1 - dist / linkDistance) * .28;
+                    ctx.strokeStyle = `rgba(255,255,255,${alpha})`;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
+            }
+        }
+
+        for (const s of stars) {
+            const pulse = .72 + .28 * Math.sin(time * s.twinkle + s.phase);
+
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${.55 + .4 * pulse})`;
+            ctx.fill();
+
+            if (s.r > 1.45) {
+                const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 8);
+                glow.addColorStop(0, 'rgba(255,255,255,.16)');
+                glow.addColorStop(1, 'rgba(255,255,255,0)');
+
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        raf = requestAnimationFrame(draw);
+    }
+
+    function start() {
+        if (canvas.classList.contains('active')) return;
+
+        resize();
+        canvas.classList.add('active');
+
+        if (!raf) raf = requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('garudaWelcomeShown', start);
+})();
+
+const loaderScreen = document.getElementById('loaderScreen');
+const welcomeScreen = document.getElementById('welcomeScreen');
+const fill = document.querySelector('.fill');
+
+let introStarted = false;
+
+function startIntro() {
+    if (introStarted) return;
+
+    introStarted = true;
+    loaderScreen.classList.add('zoom-in');
+
+    setTimeout(() => {
+        welcomeScreen.classList.add('show');
+        window.dispatchEvent(new Event('garudaWelcomeShown'));
+    }, 850);
+
+    setTimeout(() => {
+        loaderScreen.classList.add('hide');
+    }, 1200);
+}
+
+fill.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'fillAnimation') return;
+    startIntro();
+});
+
+setTimeout(() => {
+    startIntro();
+}, 3500);
+</script>
+<script>
+(() => {
+    const orb = document.getElementById("mouse-orb");
+    if (!orb || !window.matchMedia("(pointer: fine)").matches) return;
+
+    let mouseX = -200;
+    let mouseY = -200;
+    let orbX = mouseX;
+    let orbY = mouseY;
+
+    window.addEventListener("mousemove", (event) => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        orb.classList.add("visible");
+
+        const target = event.target instanceof Element
+            ? event.target.closest("a, button, input, [role='button']")
+            : null;
+
+        orb.classList.toggle("hovering", Boolean(target));
+    }, { passive: true });
+
+    window.addEventListener("mouseout", (event) => {
+        if (!event.relatedTarget) {
+            orb.classList.remove("visible");
+        }
+    });
+
+    function animate() {
+        orbX += (mouseX - orbX) * 0.12;
+        orbY += (mouseY - orbY) * 0.12;
+        orb.style.left = `${orbX}px`;
+        orb.style.top = `${orbY}px`;
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+})();
+</script>
+</body>
+</html>
